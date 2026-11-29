@@ -1,5 +1,6 @@
 package com.example.zd7_moskvina.ui
 
+import android.widget.ImageView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,12 +24,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.zd7_moskvina.data.Repository
 import com.example.zd7_moskvina.data.SpecialtyStat
 import com.example.zd7_moskvina.data.Validators
+import com.squareup.picasso.Picasso
 import java.util.Locale
 
 @Composable
@@ -43,7 +44,6 @@ fun UniversityDetailScreen(vm: AppViewModel, id: Long, onBack: () -> Unit) {
 
     val u = unis.firstOrNull { it.id == id }
     if (u == null) {
-        // вуз удалён или ещё не загрузился
         if (unis.isNotEmpty()) LaunchedEffect(Unit) { onBack() }
         return
     }
@@ -58,11 +58,22 @@ fun UniversityDetailScreen(vm: AppViewModel, id: Long, onBack: () -> Unit) {
     ) {
         item {
             Card(Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AsyncImage(
-                        model = u.photoUrl,
-                        contentDescription = u.name,
-                        contentScale = ContentScale.Fit,
+                Row(
+                    Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Picasso загрузка через AndroidView (как в задании!)
+                    AndroidView(
+                        factory = { context ->
+                            ImageView(context).apply {
+                                scaleType = ImageView.ScaleType.FIT_CENTER
+                                Picasso.get()
+                                    .load(u.photoUrl)
+                                    .placeholder(android.R.drawable.ic_menu_gallery)
+                                    .into(this)
+                            }
+                        },
                         modifier = Modifier
                             .size(72.dp)
                             .clip(RoundedCornerShape(16.dp))
